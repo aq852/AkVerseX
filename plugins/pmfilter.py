@@ -21,7 +21,52 @@ import logging
 from urllib.parse import quote_plus
 from dreamxbotz.util.file_properties import get_name, get_hash
 from database.config_db import mdb
-from fuzzywuzzy import process
+try:
+    from rapidfuzz import process
+except ImportError:
+    from fuzzywuzzy import process
+
+try:
+    from cachetools import TTLCache
+except ImportError:
+    import time
+    class TTLCache(dict):
+        def __init__(self, maxsize=10000, ttl=1800):
+            super().__init__()
+            self.maxsize = maxsize
+            self.ttl = ttl
+            self._expire_times = {}
+
+        def _cleanup(self):
+            now = time.time()
+            expired = [k for k, exp in self._expire_times.items() if exp <= now]
+            for k in expired:
+                super().pop(k, None)
+                self._expire_times.pop(k, None)
+
+        def __setitem__(self, key, value):
+            self._cleanup()
+            if len(self) >= self.maxsize:
+                oldest = min(self._expire_times, key=self._expire_times.get, default=None)
+                if oldest is not None:
+                    super().pop(oldest, None)
+                    self._expire_times.pop(oldest, None)
+            super().__setitem__(key, value)
+            self._expire_times[key] = time.time() + self.ttl
+
+        def __getitem__(self, key):
+            self._cleanup()
+            if key not in self._expire_times or self._expire_times[key] < time.time():
+                super().pop(key, None)
+                self._expire_times.pop(key, None)
+                raise KeyError(key)
+            return super().__getitem__(key)
+
+        def get(self, key, default=None):
+            try:
+                return self[key]
+            except KeyError:
+                return default
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.ERROR)
@@ -31,13 +76,13 @@ tracemalloc.start()
 
 
 TIMEZONE = "Asia/Kolkata"
-BUTTON = {}
-BUTTONS = {}
-FRESH = {}
-BUTTONS0 = {}
-BUTTONS1 = {}
-BUTTONS2 = {}
-SPELL_CHECK = {}
+BUTTON = TTLCache(maxsize=5000, ttl=1800)
+BUTTONS = TTLCache(maxsize=10000, ttl=1800)
+FRESH = TTLCache(maxsize=10000, ttl=1800)
+BUTTONS0 = TTLCache(maxsize=5000, ttl=1800)
+BUTTONS1 = TTLCache(maxsize=5000, ttl=1800)
+BUTTONS2 = TTLCache(maxsize=5000, ttl=1800)
+SPELL_CHECK = TTLCache(maxsize=5000, ttl=1800)
 
 
 @Client.on_message(filters.group & filters.text & filters.incoming)
