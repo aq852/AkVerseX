@@ -71,6 +71,13 @@ async def dreamxbotz_start():
     temp.B_NAME = me.first_name
     temp.B_LINK = me.mention
     dreamxbotz.username = '@' + me.username
+    m_status, m_reason = await db.get_maintenance_mode(me.id)
+    temp.MAINTENANCE_MODE = m_status
+    temp.MAINTENANCE_REASON = m_reason or MAINTENANCE_REASON
+    if temp.MAINTENANCE_MODE:
+        logging.warning("⚠️ MAINTENANCE MODE IS CURRENTLY ON!")
+    else:
+        logging.info("🟢 Maintenance Mode is OFF. Bot is Live.")
     dreamxbotz.loop.create_task(check_expired_premium(dreamxbotz))
     logging.info(f"{me.first_name} with Pyrogram v{__version__} (Layer {layer}) started on {me.username}.")
     logging.info(LOG_STR)

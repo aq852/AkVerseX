@@ -98,6 +98,13 @@ ABOVE_PREVIEW = bool(environ.get('ABOVE_PREVIEW', True)) # Shows link preview ab
 IS_VERIFY = is_enabled('IS_VERIFY', False)  # Verification On (True) / Off (False)
 LOG_VR_CHANNEL = int(environ.get('LOG_VR_CHANNEL', '-1002800489154')) #Verification Channel Id 
 LOG_API_CHANNEL = int(environ.get('LOG_API_CHANNEL', '-1002800489154')) #If Anyone Set Your Bot In Any Group And Set Shortner In That Group Then In This Channel The All Details Come
+
+# ============================
+# Maintenance Mode Configuration
+# ============================
+MAINTENANCE_MODE = is_enabled(environ.get('MAINTENANCE_MODE', "False"), False)
+MAINTENANCE_REASON = environ.get('MAINTENANCE_REASON', 'Bᴏᴛ ɪs ᴄᴜʀʀᴇɴᴛʟʏ ᴜɴᴅᴇʀ sᴄʜᴇᴅᴜʟᴇᴅ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ & ᴜᴘɢʀᴀᴅᴇs. Wᴇ ᴡɪʟʟ ʙᴇ ʙᴀᴄᴋ sʜᴏʀᴛʟʏ! 🛠️')
+MAINTENANCE_IMAGE = environ.get('MAINTENANCE_IMAGE', 'https://graph.org/file/1669ab9af68eaa62c3ca4.jpg')
 VERIFY_IMG = environ.get("VERIFY_IMG", "https://graph.org/file/1669ab9af68eaa62c3ca4.jpg")
 
 TUTORIAL = environ.get("TUTORIAL", "https://t.me/how_to_open_link_ak/27")   # Tutorial link for verification
@@ -243,6 +250,7 @@ Bot_cmds = {
     "remove_premium": "ʀᴇᴍᴏᴠᴇ ᴀɴʏ ᴜꜱᴇʀ ꜰʀᴏᴍ ᴘʀᴇᴍɪᴜᴍ.",
     "premium_users": "ɢᴇᴛ ʟɪꜱᴛ ᴏꜰ ᴘʀᴇᴍɪᴜᴍ ᴜꜱᴇʀꜱ.",
     "restart": "ʀᴇꜱᴛᴀʀᴛ ᴛʜᴇ ʙᴏᴛ.",
+    "maintenance": "ᴛᴏɢɢʟᴇ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ ᴏɴ/ᴏғғ",
     "group_cmd": "ɢʀᴏᴜᴘ ᴄᴏᴍᴍᴀɴᴅ ʟɪsᴛ",
     "admin_cmd": "ᴀᴅᴍɪɴ ᴄᴏᴍᴍᴀɴᴅs ʟɪsᴛ."
 }

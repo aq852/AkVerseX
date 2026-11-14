@@ -402,6 +402,22 @@ class Database:
     async def update_movie_update_status(self, bot_id, enable):
         await self.update_bot_setting(bot_id, 'MOVIE_UPDATE_NOTIFICATION', enable)
 
+    async def get_maintenance_mode(self, bot_id):
+        bot = await self.botcol.find_one({'id': int(bot_id)}, {'MAINTENANCE_MODE': 1, 'MAINTENANCE_REASON': 1, '_id': 0})
+        if bot and 'MAINTENANCE_MODE' in bot:
+            return bot.get('MAINTENANCE_MODE', False), bot.get('MAINTENANCE_REASON', MAINTENANCE_REASON)
+        return MAINTENANCE_MODE, MAINTENANCE_REASON
+
+    async def update_maintenance_mode(self, bot_id, enable, reason=None):
+        data = {'MAINTENANCE_MODE': bool(enable)}
+        if reason:
+            data['MAINTENANCE_REASON'] = str(reason)
+        await self.botcol.update_one(
+            {'id': int(bot_id)},
+            {'$set': data},
+            upsert=True
+        )
+
         
 db = Database(DATABASE_URI, DATABASE_NAME)    
 db2 = Database(DATABASE_URI2, DATABASE_NAME)

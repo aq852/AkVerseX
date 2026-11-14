@@ -476,6 +476,7 @@ This Is An Open-Source Project. You Can Use It Freely, But Selling The Source Co
 • /remove_premium - <code>ʀᴇᴍᴏᴠᴇ ᴀɴʏ ᴜꜱᴇʀ ꜰʀᴏᴍ ᴘʀᴇᴍɪᴜᴍ.</code>
 • /premium_users - <code>ɢᴇᴛ ʟɪꜱᴛ ᴏꜰ ᴘʀᴇᴍɪᴜᴍ ᴜꜱᴇʀꜱ.</code>
 • /get_premium - <code>ɢᴇᴛ ɪɴꜰᴏ ᴏꜰ ᴀɴʏ ᴘʀᴇᴍɪᴜᴍ ᴜꜱᴇʀ.</code>
+• /maintenance - <code>ᴛᴏɢɢʟᴇ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ ᴏɴ / ᴏғғ.</code>
 • /restart - <code>ʀᴇꜱᴛᴀʀᴛ ᴛʜᴇ ʙᴏᴛ.</code>"""
 
     GROUP_CMD = """ʜᴇʏ 👋,
@@ -495,6 +496,30 @@ This Is An Open-Source Project. You Can Use It Freely, But Selling The Source Co
 • /remove_fsub - ʀᴇᴍᴏᴠᴇ ᴄᴜꜱᴛᴏᴍ ꜰᴏʀᴄᴇ ꜱᴜʙ ᴄʜᴀɴɴᴇʟ.
 • /reset_group - ʀᴇꜱᴇᴛ ʏᴏᴜʀ ꜱᴇᴛᴛɪɴɢꜱ.
 • /details - ᴄʜᴇᴄᴋ ʏᴏᴜʀ ꜱᴇᴛᴛɪɴɢꜱ."""    
+
+    MAINTENANCE_TXT = """<b>🛠️ <u>ʙᴏᴛ ᴜɴᴅᴇʀ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ</u> 🛠️</b>
+
+<b>ʜᴇʏ {},</b>
+
+<b>⚠️ ᴛʜᴇ ʙᴏᴛ ɪꜱ ᴄᴜʀʀᴇɴᴛʟʏ ᴜɴᴅᴇʀɢᴏɪɴɢ ꜱᴄʜᴇᴅᴜʟᴇᴅ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ & ᴜᴘɢʀᴀᴅᴇꜱ.</b>
+
+📝 <b>ʀᴇᴀꜱᴏɴ :</b>
+<blockquote><code>{}</code></blockquote>
+
+<b>⏳ ᴘʟᴇᴀꜱᴇ ᴄʜᴇᴄᴋ ʙᴀᴄᴋ ʟᴀᴛᴇʀ. ꜱᴏʀʀʏ ꜰᴏʀ ᴛʜᴇ ɪɴᴄᴏɴᴠᴇɴɪᴇɴᴄᴇ!</b>"""
+
+    MAINTENANCE_ADMIN_TXT = """<b>🛠️ <u>ʙᴏᴛ ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ᴍᴏᴅᴇ ᴄᴏɴᴛʀᴏʟ</u></b>
+
+<b>📊 ᴄᴜʀʀᴇɴᴛ ꜱᴛᴀᴛᴜꜱ :</b> {}
+<b>📝 ᴍᴀɪɴᴛᴇɴᴀɴᴄᴇ ʀᴇᴀꜱᴏɴ :</b>
+<blockquote><code>{}</code></blockquote>
+
+<b>📌 ᴄᴏᴍᴍᴀɴᴅꜱ :</b>
+• <code>/maintenance on [optional reason]</code> - ᴛᴜʀɴ ᴏɴ
+• <code>/maintenance off</code> - ᴛᴜʀɴ ᴏғғ
+• <code>/maintenance setmsg [reason]</code> - ꜱᴇᴛ ɴᴇᴡ ʀᴇᴀꜱᴏɴ
+• <code>/maintenance status</code> - ᴠɪᴇᴡ ꜱᴛᴀᴛᴜꜱ"""
+
 
 
 

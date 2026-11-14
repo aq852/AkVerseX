@@ -48,6 +48,8 @@ class temp(object):
     IMDB_CAP = {}
     VERIFICATIONS = {}
     TEMP_INVITE_LINKS = {}
+    MAINTENANCE_MODE = False
+    MAINTENANCE_REASON = ""
 
 async def is_req_subscribed(bot, query):
     if await db.find_join_req(query.from_user.id):
