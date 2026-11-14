@@ -85,15 +85,16 @@ async def is_check_admin(bot, chat_id, user_id):
     except:
         return False
     
-async def users_broadcast(user_id, message, is_pin):
+async def users_broadcast(user_id, message, is_pin=False):
     try:
         m=await message.copy(chat_id=user_id)
         if is_pin:
             await m.pin(both_sides=True)
         return True, "Success"
     except FloodWait as e:
-        await asyncio.sleep(e.x)
-        return await users_broadcast(user_id, message)
+        wait_time = getattr(e, 'value', getattr(e, 'x', 10))
+        await asyncio.sleep(wait_time)
+        return await users_broadcast(user_id, message, is_pin)
     except InputUserDeactivated:
         await db.delete_user(int(user_id))
         logging.info(f"{user_id}-Removed from Database, since deleted account.")
@@ -109,7 +110,7 @@ async def users_broadcast(user_id, message, is_pin):
     except Exception as e:
         return False, "Error"
 
-async def groups_broadcast(chat_id, message, is_pin):
+async def groups_broadcast(chat_id, message, is_pin=False):
     try:
         m = await message.copy(chat_id=chat_id)
         if is_pin:
@@ -119,8 +120,9 @@ async def groups_broadcast(chat_id, message, is_pin):
                 pass
         return "Success"
     except FloodWait as e:
-        await asyncio.sleep(e.x)
-        return await groups_broadcast(chat_id, message)
+        wait_time = getattr(e, 'value', getattr(e, 'x', 10))
+        await asyncio.sleep(wait_time)
+        return await groups_broadcast(chat_id, message, is_pin)
     except Exception as e:
         await db.delete_chat(chat_id)
         return "Error"

@@ -127,6 +127,32 @@ async def save_file(media):
     logger.info(f"[SUCCESS] '{file_name}' saved to {target_db} DB.")
     return True, 1
 
+def sort_episodes_natural(files):
+    """Sort files in natural ascending order if they contain episode numbers."""
+    if not files:
+        return files
+
+    def extract_ep_key(f):
+        name = getattr(f, 'file_name', '') or ''
+        # Look for Season and Episode: S01E02, Season 1 Episode 2
+        se = re.search(r'(?i)(?:s|season)[\s_.-]*0*(\d{1,2})[\s_.-]*(?:e|ep|episode)[\s_.-]*0*(\d{1,4})', name)
+        if se:
+            return (0, int(se.group(1)), int(se.group(2)), name.lower())
+        # Look for standalone Episode: E01, EP 02, Episode 3
+        ep = re.search(r'(?i)\b(?:e|ep|episode)[\s_.-]*0*(\d{1,4})\b', name)
+        if ep:
+            return (1, 0, int(ep.group(1)), name.lower())
+        return (2, 0, 0, name.lower())
+
+    has_episodes = any(
+        re.search(r'(?i)\b(?:e|ep|episode)[\s_.-]*\d{1,4}\b|(?:s|season)[\s_.-]*\d{1,2}[\s_.-]*(?:e|ep|episode)[\s_.-]*\d{1,4}', getattr(f, 'file_name', '') or '')
+        for f in files
+    )
+    if has_episodes:
+        return sorted(files, key=extract_ep_key)
+    return files
+
+
 async def get_search_results(chat_id, query, file_type=None, max_results=10, offset=0, filter=False):
     if chat_id is not None:
         settings = await get_settings(int(chat_id))
@@ -178,33 +204,43 @@ async def get_search_results(chat_id, query, file_type=None, max_results=10, off
             filter_mongo = {"file_name": regex}
     if file_type:
         filter_mongo["file_type"] = file_type
-    total_results = await Media.count_documents(filter_mongo)
+    total_results1 = await Media.count_documents(filter_mongo)
+    total_results = total_results1
     if MULTIPLE_DB:
-        total_results += await Media2.count_documents(filter_mongo)
+        total_results2 = await Media2.count_documents(filter_mongo)
+        total_results += total_results2
 
     if max_results % 2:         
         max_results += 1
 
-    cursor1 = (
-        Media.find(filter_mongo)
-        .sort("$natural", -1)
-        .skip(offset)
-        .limit(max_results)
-    )
-    files1 = await cursor1.to_list(length=max_results)
+    files1 = []
+    files2 = []
+
+    if offset < total_results1:
+        cursor1 = (
+            Media.find(filter_mongo)
+            .sort("$natural", -1)
+            .skip(offset)
+            .limit(max_results)
+        )
+        files1 = await cursor1.to_list(length=max_results)
 
     if MULTIPLE_DB:
         remaining = max_results - len(files1)
-        cursor2 = (
-            Media2.find(filter_mongo)
-            .sort("$natural", -1)
-            .skip(offset)
-            .limit(remaining)
-        )
-        files2 = await cursor2.to_list(length=remaining)
+        if remaining > 0:
+            offset2 = max(0, offset - total_results1)
+            cursor2 = (
+                Media2.find(filter_mongo)
+                .sort("$natural", -1)
+                .skip(offset2)
+                .limit(remaining)
+            )
+            files2 = await cursor2.to_list(length=remaining)
         files = files1 + files2
     else:
         files = files1
+
+    files = sort_episodes_natural(files)
     next_offset = offset + len(files)
     if next_offset >= total_results:
         next_offset = ""
